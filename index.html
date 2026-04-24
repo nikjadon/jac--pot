@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divy Power - Premium Lucky Spin</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-blue: #00E5FF;
+            --gold: #FFD700;
+            --neon-purple: #9D50BB;
+            --neon-pink: #FF0080;
+            --dark-bg: #050505;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark-bg); color: white; overflow: hidden;
+        }
+
+        /* Fixed Header */
+        .header-brand {
+            position: fixed; top: 0; width: 100%; text-align: center;
+            padding: 20px 0;
+            color: var(--brand-blue); font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 3px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            text-shadow: 0 0 15px var(--brand-blue);
+            z-index: 1000;
+        }
+
+        .page {
+            display: none; height: 100vh; width: 100vw;
+            flex-direction: column; align-items: center; justify-content: center;
+            position: absolute; inset: 0; padding-top: 80px; /* Space for fixed header */
+        }
+
+        .active-page { display: flex; }
+
+        /* --- Registration Page --- */
+        #regPage { 
+            background: radial-gradient(circle at center, #0f0c29, #302b63, #24243e); 
+        }
+        .reg-box {
+            background: rgba(255, 255, 255, 0.07); padding: 40px; border-radius: 25px;
+            border: 2px solid var(--brand-blue); backdrop-filter: blur(15px);
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.2); text-align: center; width: 340px;
+            margin-top: 40px;
+        }
+        input {
+            width: 100%; padding: 14px; margin: 12px 0; border-radius: 12px;
+            border: 1px solid rgba(0, 229, 255, 0.4); background: rgba(0,0,0,0.5);
+            color: white; font-size: 1rem; box-sizing: border-box; outline: none;
+        }
+
+        /* --- Game Page (Attractive Vibe) --- */
+        #gamePage {
+            background: linear-gradient(45deg, #050505, #1a1a1a);
+            position: relative;
+        }
+        
+        /* Animated neon background circles */
+        .bg-glow {
+            position: absolute; width: 300px; height: 300px; background: var(--neon-purple);
+            filter: blur(150px); border-radius: 50%; opacity: 0.3; z-index: 1;
+        }
+
+        .machine-outer {
+            z-index: 10; position: relative;
+            background: linear-gradient(145deg, #2a2a2a, #111);
+            padding: 50px; border-radius: 60px;
+            border: 6px solid #444;
+            box-shadow: 0 0 80px rgba(0,0,0,0.8), 
+                        inset 0 0 20px rgba(255,255,255,0.05),
+                        0 0 30px var(--neon-purple);
+            display: flex; align-items: center; gap: 35px;
+        }
+
+        .slots-inner {
+            display: flex; gap: 12px; background: #000; padding: 20px;
+            border-radius: 15px; border: 3px solid var(--gold);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .reel {
+            width: 90px; height: 140px; 
+            background: linear-gradient(to bottom, #fff 0%, #ddd 50%, #fff 100%);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 5.5rem; font-weight: 800; color: #000;
+            box-shadow: inset 0 0 25px rgba(0,0,0,0.5);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* --- Hand Gear (Lever) --- */
+        .lever-wrap { width: 70px; height: 180px; position: relative; cursor: pointer; }
+        .lever-pole { width: 14px; height: 120px; background: linear-gradient(90deg, #555, #888, #555); margin: 0 auto; border-radius: 7px; }
+        .lever-ball {
+            position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            width: 65px; height: 65px; background: radial-gradient(circle at 30% 30%, var(--neon-pink), #800040);
+            border-radius: 50%; box-shadow: 0 8px 15px rgba(0,0,0,0.5);
+            transition: transform 0.4s cubic-bezier(0.6, -0.28, 0.735, 0.045);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: bold; color: white;
+        }
+        .lever-ball.pulled { transform: translate(-50%, 130px); }
+
+        /* --- Result Page --- */
+        .result-container {
+            background: rgba(255,255,255,0.05); padding: 50px; border-radius: 35px;
+            border: 2px solid var(--gold); text-align: center;
+            backdrop-filter: blur(10px); box-shadow: 0 0 50px rgba(255,215,0,0.2);
+        }
+
+        .btn-main {
+            background: linear-gradient(180deg, var(--brand-blue), #00a0b8);
+            border: none; padding: 16px; border-radius: 12px; color: #000;
+            font-weight: 700; cursor: pointer; font-size: 1.1rem; width: 100%;
+            box-shadow: 0 5px 15px rgba(0, 229, 255, 0.3);
+        }
+
+        #timer-display { 
+            margin-top: 30px; font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem; color: var(--brand-blue); text-shadow: 0 0 10px var(--brand-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-brand">Divy Power Pvt Ltd.</div>
+
+    <div id="regPage" class="page active-page">
+        <div class="reg-box">
+            <h2 style="color: var(--gold); margin-bottom: 25px; font-size: 1.4rem;">MEGA LUCKY DRAW</h2>
+            <form id="regForm">
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="tel" id="phone" placeholder="Mobile Number" pattern="[0-9]{10}" required>
+                <button type="submit" class="btn-main" style="margin-top: 10px;">REGISTER & PLAY</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="gamePage" class="page">
+        <div class="bg-glow" style="top: 10%; left: 10%;"></div>
+        <div class="bg-glow" style="bottom: 10%; right: 10%; background: var(--neon-pink);"></div>
+        
+        <div class="machine-outer">
+            <div class="slots-inner">
+                <div id="r1" class="reel">7</div>
+                <div id="r2" class="reel">7</div>
+                <div id="r3" class="reel">7</div>
+            </div>
+            <div class="lever-wrap" onclick="handleSpin()">
+                <div id="ball" class="lever-ball">PULL</div>
+                <div class="lever-pole"></div>
+            </div>
+        </div>
+        <div id="timer-display">READY TO WIN?</div>
+    </div>
+
+    <div id="resPage" class="page">
+        <div class="result-container">
+            <h1 id="resTitle" style="font-size: 3rem; margin: 0;"></h1>
+            <p id="resDesc" style="font-size: 1.3rem; margin: 20px 0; color: #eee;"></p>
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 25px;">
+                <p style="font-size: 0.8rem; letter-spacing: 1px; color: var(--gold);">SEND SCREENSHOT TO REDEEM</p>
+                <h2 style="color: var(--brand-blue); font-size: 2rem; margin: 5px 0;">7065028806</h2>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Back Button Protection
+        window.history.pushState(null, null, window.location.href);
+        window.onpopstate = function () {
+            window.location.href = "https://www.google.com";
+        };
+
+        const pages = {
+            reg: document.getElementById('regPage'),
+            game: document.getElementById('gamePage'),
+            res: document.getElementById('resPage')
+        };
+
+        function goTo(key) {
+            Object.values(pages).forEach(p => p.classList.remove('active-page'));
+            pages[key].classList.add('active-page');
+        }
+
+        // Handle Registration
+        document.getElementById('regForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const phone = document.getElementById('phone').value;
+            
+            let players = JSON.parse(localStorage.getItem('divy_voters') || '[]');
+            if (players.includes(phone)) {
+                alert("This number has already participated!");
+                return;
+            }
+            players.push(phone);
+            localStorage.setItem('divy_voters', JSON.stringify(players));
+            goTo('game');
+        });
+
+        // Spin Engine
+        let active = false;
+        function handleSpin() {
+            if (active) return;
+            active = true;
+
+            const ball = document.getElementById('ball');
+            ball.classList.add('pulled');
+            setTimeout(() => ball.classList.remove('pulled'), 400);
+
+            let count = 10;
+            const display = document.getElementById('timer-display');
+            
+            const fastMotion = setInterval(() => {
+                document.getElementById('r1').innerText = Math.floor(Math.random() * 9) + 1;
+                document.getElementById('r2').innerText = Math.floor(Math.random() * 9) + 1;
+                document.getElementById('r3').innerText = Math.floor(Math.random() * 9) + 1;
+            }, 60);
+
+            const timer = setInterval(() => {
+                count--;
+                display.innerText = `SHUFFLING... ${count}s`;
+                if (count <= 0) {
+                    clearInterval(timer);
+                    clearInterval(fastMotion);
+                    showResult();
+                }
+            }, 1000);
+        }
+
+        function showResult() {
+            const isWinner = Math.random() < 0.15; // 15% Winning chance
+            let v1, v2, v3;
+
+            if (isWinner) {
+                v1 = v2 = v3 = Math.floor(Math.random() * 9) + 1;
+            } else {
+                v1 = Math.floor(Math.random() * 9) + 1;
+                v2 = Math.floor(Math.random() * 9) + 1;
+                v3 = (v1 === v2) ? (v1 % 9) + 1 : Math.floor(Math.random() * 9) + 1;
+            }
+
+            document.getElementById('r1').innerText = v1;
+            document.getElementById('r2').innerText = v2;
+            document.getElementById('r3').innerText = v3;
+
+            setTimeout(() => {
+                goTo('res');
+                const title = document.getElementById('resTitle');
+                const desc = document.getElementById('resDesc');
+
+                if (v1 === v2 && v2 === v3) {
+                    title.innerText = "YOU WON!";
+                    title.style.color = "var(--gold)";
+                    desc.innerText = "AMAZING! You hit the Bumper Prize.";
+                    confetti({ particleCount: 300, spread: 100, origin: { y: 0.6 } });
+                } else {
+                    title.innerText = "TRY AGAIN";
+                    title.style.color = "#ff4d4d";
+                    desc.innerText = "Hard luck! Better luck in the next draw.";
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
